@@ -4,29 +4,29 @@ WORKDIR /app/frontend
 COPY frontend/package.json frontend/bun.lock ./
 RUN bun install --frozen-lockfile
 COPY frontend/ .
-RUN bun run build
+RUN mkdir -p ../internal/adapter/inbound/web/static && bun run build
 
 # Stage 2: Backend build
-FROM gradle:9.1.0-jdk25 AS backend
+FROM golang:1.25-bookworm AS backend
 WORKDIR /app
-COPY build.gradle.kts settings.gradle.kts gradle.properties ./
-COPY src/ src/
-COPY --from=frontend /app/frontend/../src/main/resources/static src/main/resources/static
-RUN gradle bootJar --no-daemon -x buildFrontend -x test
+COPY go.mod go.sum ./
+RUN go mod download
+COPY cmd/ cmd/
+COPY internal/ internal/
+COPY --from=frontend /app/internal/adapter/inbound/web/static internal/adapter/inbound/web/static
+RUN CGO_ENABLED=1 go build -ldflags="-s -w" -o /app/snaplake ./cmd/snaplake
 
 # Stage 3: Runtime
-# Corretto published the 2026-11-17 out-of-band JDK security fix (25.0.5.1) before Temurin did.
-# AL2023 keeps glibc for the DuckDB and SQLite native libraries.
-FROM amazoncorretto:25-al2023-headless
+FROM debian:bookworm-slim
 WORKDIR /app
 
-RUN dnf install -y shadow-utils \
-    && dnf clean all \
-    && groupadd -r snaplake \
-    && useradd -r -g snaplake snaplake
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libstdc++6 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN groupadd -r snaplake && useradd -r -g snaplake snaplake
 RUN mkdir -p /app/data && chown -R snaplake:snaplake /app
 
-COPY --from=backend --chown=snaplake:snaplake /app/build/libs/*.jar snaplake.jar
+COPY --from=backend --chown=snaplake:snaplake /app/snaplake /app/snaplake
 
 USER snaplake
 
@@ -35,4 +35,4 @@ VOLUME /app/data
 
 ENV SNAPLAKE_DATA_DIR=/app/data
 
-ENTRYPOINT ["java", "-jar", "snaplake.jar"]
+ENTRYPOINT ["/app/snaplake"]

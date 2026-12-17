@@ -74,11 +74,11 @@ This starts Snaplake alongside a PostgreSQL instance loaded with sample data (cu
 
 ### Local Development
 
-**Prerequisites:** Java 25, [Bun](https://bun.sh)
+**Prerequisites:** Go 1.24+, C/C++ compiler (for DuckDB CGO), [Bun](https://bun.sh)
 
 ```bash
-# Start backend (port 8080)
-./gradlew bootRun
+# Start backend (port 8080, dev mode)
+SNAPLAKE_ENV=dev go run ./cmd/snaplake
 
 # Start frontend dev server (port 5173, proxied to backend)
 cd frontend && bun install && bun run dev
@@ -122,14 +122,14 @@ PostgreSQL / MySQL
 Hexagonal Architecture with clear separation of concerns:
 
 ```
-adapter/inbound     (Web, CLI, Scheduler)
+internal/adapter/inbound     (Web, CLI, Scheduler)
         |
-application/port    (UseCase interfaces, Port interfaces)
-application/service (UseCase implementations)
+internal/application/port    (UseCase interfaces, Port interfaces)
+internal/application/service (UseCase implementations)
         |
-domain/model        (Pure Kotlin domain models)
+internal/domain              (Pure Go domain models & errors)
         |
-adapter/outbound    (JPA, DuckDB, S3, Local Storage)
+internal/adapter/outbound    (SQLite, DuckDB, Crypto, S3, SMB, Local Storage)
 ```
 
 Dependency direction: `adapter -> application -> domain`
@@ -143,24 +143,24 @@ Dependency direction: `adapter -> application -> domain`
 
 | Layer | Technology |
 |---|---|
-| Backend | Kotlin, Spring Boot 4.1, Java 25 |
-| Metadata DB | SQLite |
-| Query Engine | DuckDB |
+| Backend | Go, net/http |
+| Metadata DB | SQLite (`modernc.org/sqlite`) |
+| Query Engine | DuckDB (`duckdb-go/v2`) |
 | Snapshot Format | Apache Parquet |
 | Frontend | React 19, TypeScript, Vite |
 | UI Components | Carbon Design System |
 | Routing / State | TanStack Router, TanStack Query |
-| Auth | JWT + Argon2 |
-| Storage | Local filesystem / S3-compatible |
+| Auth | JWT + Argon2id |
+| Storage | Local filesystem / S3-compatible / SMB |
 
 ## Build
 
 ```bash
 # Full build (backend + frontend)
-./gradlew build
+make build
 
 # Run tests
-./gradlew test
+go test -race ./...
 
 # Frontend only
 cd frontend && bun run build

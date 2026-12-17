@@ -74,11 +74,11 @@ Snaplake와 함께 샘플 데이터(customers, products, orders)가 로드된 Po
 
 ### 로컬 개발
 
-**사전 요구사항:** Java 25, [Bun](https://bun.sh)
+**사전 요구사항:** Go 1.24+, C/C++ 컴파일러 (DuckDB CGO용), [Bun](https://bun.sh)
 
 ```bash
-# 백엔드 시작 (포트 8080)
-./gradlew bootRun
+# 백엔드 시작 (포트 8080, 개발 모드)
+SNAPLAKE_ENV=dev go run ./cmd/snaplake
 
 # 프론트엔드 개발 서버 시작 (포트 5173, 백엔드로 프록시)
 cd frontend && bun install && bun run dev
@@ -122,14 +122,14 @@ PostgreSQL / MySQL
 관심사의 명확한 분리를 위한 Hexagonal Architecture:
 
 ```
-adapter/inbound     (Web, CLI, Scheduler)
+internal/adapter/inbound     (Web, CLI, Scheduler)
         |
-application/port    (UseCase interfaces, Port interfaces)
-application/service (UseCase implementations)
+internal/application/port    (UseCase interfaces, Port interfaces)
+internal/application/service (UseCase implementations)
         |
-domain/model        (Pure Kotlin domain models)
+internal/domain              (Pure Go domain models & errors)
         |
-adapter/outbound    (JPA, DuckDB, S3, Local Storage)
+internal/adapter/outbound    (SQLite, DuckDB, Crypto, S3, SMB, Local Storage)
 ```
 
 의존성 방향: `adapter -> application -> domain`
@@ -143,24 +143,24 @@ adapter/outbound    (JPA, DuckDB, S3, Local Storage)
 
 | 계층 | 기술 |
 |---|---|
-| Backend | Kotlin, Spring Boot 4.1, Java 25 |
-| Metadata DB | SQLite |
-| Query Engine | DuckDB |
+| Backend | Go, net/http |
+| Metadata DB | SQLite (`modernc.org/sqlite`) |
+| Query Engine | DuckDB (`duckdb-go/v2`) |
 | Snapshot Format | Apache Parquet |
 | Frontend | React 19, TypeScript, Vite |
 | UI Components | Carbon Design System |
 | Routing / State | TanStack Router, TanStack Query |
-| Auth | JWT + Argon2 |
-| Storage | Local filesystem / S3-compatible |
+| Auth | JWT + Argon2id |
+| Storage | Local filesystem / S3-compatible / SMB |
 
 ## 빌드
 
 ```bash
 # 전체 빌드 (백엔드 + 프론트엔드)
-./gradlew build
+make build
 
 # 테스트 실행
-./gradlew test
+go test -race ./...
 
 # 프론트엔드만
 cd frontend && bun run build
