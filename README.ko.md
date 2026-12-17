@@ -2,7 +2,7 @@
 
 # Snaplake
 
-[![Docker Image Version](https://img.shields.io/docker/v/abcdkh1209/snaplake?sort=semver&label=Docker%20Hub)](https://hub.docker.com/r/abcdkh1209/snaplake)
+[![GHCR](https://img.shields.io/github/v/tag/clroot/snaplake?sort=semver&label=GHCR)](https://github.com/clroot/snaplake/pkgs/container/snaplake)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 백업 복원 없이 과거 DB 데이터를 SQL로 조회하는 셀프호스팅 도구. PostgreSQL과 MySQL 테이블을 주기적으로 Parquet 파일로 스냅샷하고, DuckDB 기반 SQL로 아무 시점이나 조회할 수 있습니다.
@@ -47,7 +47,7 @@ docker run -d \
   -v snaplake-data:/app/data \
   -e SNAPLAKE_JWT_SECRET=your-secret-key \
   -e SNAPLAKE_ENCRYPTION_KEY=your-encryption-key \
-  abcdkh1209/snaplake:latest
+  ghcr.io/clroot/snaplake:latest
 ```
 
 > **참고:** `your-secret-key`와 `your-encryption-key`를 안전한 값으로 변경하세요. 각각 JWT 서명과 데이터소스 비밀번호 암호화에 사용됩니다. 생략 시 재시작할 때마다 랜덤 키가 생성되어 기존 세션과 암호화된 데이터가 무효화됩니다.

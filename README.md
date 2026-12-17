@@ -2,7 +2,7 @@
 
 # Snaplake
 
-[![Docker Image Version](https://img.shields.io/docker/v/abcdkh1209/snaplake?sort=semver&label=Docker%20Hub)](https://hub.docker.com/r/abcdkh1209/snaplake)
+[![GHCR](https://img.shields.io/github/v/tag/clroot/snaplake?sort=semver&label=GHCR)](https://github.com/clroot/snaplake/pkgs/container/snaplake)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Self-hosted tool for querying past database states without restoring backups. Captures periodic snapshots of PostgreSQL and MySQL tables as Parquet files, and lets you query any point in time with SQL powered by DuckDB.
@@ -47,7 +47,7 @@ docker run -d \
   -v snaplake-data:/app/data \
   -e SNAPLAKE_JWT_SECRET=your-secret-key \
   -e SNAPLAKE_ENCRYPTION_KEY=your-encryption-key \
-  abcdkh1209/snaplake:latest
+  ghcr.io/clroot/snaplake:latest
 ```
 
 > **Note:** Replace `your-secret-key` and `your-encryption-key` with your own secure values. These are used for JWT signing and datasource password encryption respectively. If omitted, random keys are auto-generated on each restart, which will invalidate existing sessions and encrypted data.

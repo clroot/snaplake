@@ -1,6 +1,6 @@
 services:
   snaplake:
-    image: abcdkh1209/snaplake:latest
+    image: ghcr.io/clroot/snaplake:latest
     ports:
       - "8080:8080"
     volumes:
