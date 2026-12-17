@@ -7,7 +7,7 @@ COPY frontend/ .
 RUN mkdir -p ../internal/adapter/inbound/web/static && bun run build
 
 # Stage 2: Backend build
-FROM golang:1.25-bookworm AS backend
+FROM golang:1.26-bookworm AS backend
 WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
