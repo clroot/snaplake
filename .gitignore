@@ -1,56 +1,29 @@
-.gradle
-build/
-!gradle/wrapper/gradle-wrapper.jar
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### IntelliJ IDEA ###
-.idea
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
-*.iws
-*.iml
-*.ipr
-out/
-!**/src/main/**/out/
-!**/src/test/**/out/
-
-### Kotlin ###
-.kotlin
-
-### Eclipse ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+### Go ###
 bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
+/snaplake
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-
-### VS Code ###
+### IDE ###
+.idea/
 .vscode/
 
-### Mac OS ###
+### OS / Env ###
 .DS_Store
 .env
 local.properties
 
+### Runtime Data ###
 data
 
 ### Frontend ###
 **/node_modules/
-src/main/resources/static/
+internal/adapter/inbound/web/static/*
+!internal/adapter/inbound/web/static/.gitkeep
 
 docs/plans

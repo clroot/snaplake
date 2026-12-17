@@ -23,7 +23,7 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: "../src/main/resources/static",
+    outDir: "../internal/adapter/inbound/web/static",
     emptyOutDir: true,
   },
 })

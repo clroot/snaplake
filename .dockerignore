@@ -1,9 +1,9 @@
 .git
-.gradle
-build
+bin
 data
 frontend/node_modules
 frontend/dist
-src/main/resources/static
+internal/adapter/inbound/web/static/*
+!internal/adapter/inbound/web/static/.gitkeep
 *.md
 docs
